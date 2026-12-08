@@ -442,7 +442,12 @@ exports.activate = (context) => {
                     assert.match(report, /svelte: 5\./);
                     assert.match(report, /Language client state: Running/);
                     assert.match(report, /Last launched server entry: .*server\.js/);
-                    assert.match(report, /Server Svelte fallback: 4\./);
+                    assert.match(
+                        report,
+                        process.env.COC_SVELTE_EXTENSION
+                            ? /Server Svelte fallback: 4\./
+                            : /Server Svelte fallback: 5\./
+                    );
                     assert.match(report, /coc-tsserver: .*active=true/);
                     assert.ok(report.includes(`Extension: ${process.env.COC_SVELTE_VERSION} —`));
                     await workspace.openResource(file('App.svelte'));

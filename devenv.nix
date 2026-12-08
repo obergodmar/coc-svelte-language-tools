@@ -23,6 +23,7 @@
     set -e
     pnpm --filter svelte2tsx build
     pnpm --filter @sveltejs/load-config build
+    pnpm --filter @sveltejs/ts-content-mapper build
     pnpm --filter svelte-language-server build
     pnpm --filter typescript-svelte-plugin build
     pnpm --filter @obergodmar/coc-svelte-language-tools build

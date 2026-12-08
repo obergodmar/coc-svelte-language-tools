@@ -2,6 +2,7 @@
 
 Upstream: `sveltejs/language-tools`. Fork: `obergodmar/coc-svelte-language-tools`.
 Initial upstream base: `bf2993e1` (2026-09-29).
+Current upstream base: `e8159c09` (updated 2026-12-07).
 
 Keep `master` aligned with upstream and maintain the CoC patch series on `coc`.
 The CoC package, Nix environment and its workflow are additive. Upstream release
@@ -35,8 +36,9 @@ parity test fails. Do not copy VS Code-only commands/settings indiscriminately.
 
 If upstream changes pnpm, update the version's integrity hash in `nix/pnpm.nix`.
 `devenv.lock` pins Nix inputs and `pnpm-lock.yaml` pins JavaScript dependencies.
-Keep the Svelte 5 test dependency aliased as `svelte5` to avoid changing the
-hoisted compiler used by upstream Svelte 4 tests.
+Upstream now uses Svelte 5 by default. Keep the CoC Svelte 5 test dependency
+aliased as `svelte5` alongside its Svelte 4 fallback compiler. `coc-build` also
+builds the TypeScript content mapper required by upstream language-server tests.
 
 ## Patches to upstream files
 
@@ -55,6 +57,9 @@ hoisted compiler used by upstream Svelte 4 tests.
    the latest configuration for replay after restarting. Other clients can omit
    this field and retain upstream behavior.
 
+5. `LSConfigManager`: normalize POSIX locale separators sent by CoC and fall back
+   to English for invalid locales instead of failing server initialization.
+
 These are candidates for upstream contributions. Remove patches once equivalent
 fixes are available upstream. Keep source modifications separate from client and
 infrastructure commits so they can be reviewed or dropped independently.
@@ -63,7 +68,8 @@ infrastructure commits so they can be reviewed or dropped independently.
 
 Build and verify the archive from the same commit. `coc-pack` deploys the pnpm
 production graph, materializes its symlinks into a normal npm dependency tree and
-bundles it. This prevents installations from silently using different upstream
+bundles it. It uses `pnpm deploy --legacy` with pnpm 10 because workspace
+dependencies are not injected. This prevents installations from silently using different upstream
 server/plugin releases. The offline package test is required before publishing.
 It installs outside the checkout so workspace dependencies cannot hide missing
 runtime dependencies. The extension bundles Svelte 4 as a fallback compiler and
