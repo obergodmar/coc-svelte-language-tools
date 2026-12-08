@@ -16,11 +16,18 @@ const testDir = path.join(__dirname, '../../typescript');
 const testFilesDir = path.join(testDir, 'testfiles');
 
 describe('FindReferencesProvider (TS GO)', function () {
+    let api: TsApiService;
+    /**
+     * Close the API connection before shared teardown terminates the TS7 server.
+     */
+    after(async () => {
+        await api?.dispose().catch(() => {});
+    });
+
     const getServices = setupSharedServices(testFilesDir);
 
     // What VS Code gets in content mapper mode: TS7's references after our middleware, merged
     // with the Svelte language server's (component references from the script tag)
-    let api: TsApiService;
     let transformer: TsgoResponseTransformer;
     let plugin: TypeScriptGoPlugin;
     before(async () => {
@@ -34,10 +41,6 @@ describe('FindReferencesProvider (TS GO)', function () {
         );
         plugin = new TypeScriptGoPlugin(api, lsConfigManager);
     });
-    after(async () => {
-        await api?.dispose().catch(() => {});
-    });
-
     // From the component tag, TS7 finds the references of the import (incl. end tags) instead
     const skips = ['can find all component references'];
     findReferencesTest(setup, setupSkip(it, skips));

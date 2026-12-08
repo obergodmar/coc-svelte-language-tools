@@ -59,6 +59,8 @@ builds the TypeScript content mapper required by upstream language-server tests.
 
 5. `LSConfigManager`: normalize POSIX locale separators sent by CoC and fall back
    to English for invalid locales instead of failing server initialization.
+6. The TS7 references test closes its API connection before terminating the shared
+   server to avoid a teardown race observed on Linux CI.
 
 These are candidates for upstream contributions. Remove patches once equivalent
 fixes are available upstream. Keep source modifications separate from client and
