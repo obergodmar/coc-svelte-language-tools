@@ -2,6 +2,37 @@ import * as assert from 'assert';
 import { LSConfigManager } from '../src/ls-config';
 
 describe('LSConfigManager', () => {
+    describe('client locale', () => {
+        for (const [locale, expected] of [
+            ['ru_RU', 'ru-RU'],
+            ['zh-TW', 'zh-TW'],
+            ['de', 'de-DE'],
+            ['en_US', ''],
+            ['C', ''],
+            ['POSIX', ''],
+            ['invalid locale', '']
+        ]) {
+            it(`handles ${locale} without failing initialization`, () => {
+                const manager = new LSConfigManager();
+                manager.setClientLocale(locale);
+
+                manager.updateTsJsUserPreferences({});
+
+                assert.strictEqual(manager.getTsLocale(), expected);
+            });
+        }
+
+        it('clears a previous locale when the configured locale is invalid', () => {
+            const manager = new LSConfigManager();
+            manager.updateTsJsUserPreferences({ 'js/ts': { locale: 'ru-RU' } });
+            assert.strictEqual(manager.getTsLocale(), 'ru-RU');
+
+            manager.updateTsJsUserPreferences({ 'js/ts': { locale: 'invalid locale' } });
+
+            assert.strictEqual(manager.getTsLocale(), '');
+        });
+    });
+
     describe('#update', () => {
         it('starts with default config before any update', () => {
             const manager = new LSConfigManager();

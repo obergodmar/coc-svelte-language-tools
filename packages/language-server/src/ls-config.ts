@@ -487,7 +487,17 @@ export class LSConfigManager {
             this.tsLocale = '';
             return;
         }
-        const parsed = new Intl.Locale(locale);
+        let parsed: Intl.Locale;
+        try {
+            /**
+             * CoC derives the locale from LANG, which can use POSIX separators.
+             */
+            parsed = new Intl.Locale(locale.replace(/_/g, '-'));
+        } catch {
+            this.tsLocale = '';
+            return;
+        }
+
         // ignore script subtag
         const normalized = parsed.language + '-' + parsed.region;
         if (tsLocals.includes(normalized as TsLocals)) {
